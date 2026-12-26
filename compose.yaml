@@ -1,0 +1,48 @@
+name: pipeline-etl-postgresql
+services:
+  db:
+    image: postgres:16-alpine
+    environment: &database
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/001_sales.sql:/docker-entrypoint-initdb.d/001_sales.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+  etl:
+    build: .
+    profiles: ["manual"]
+    user: "${ETL_UID:-10001}:${ETL_GID:-10001}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: *database
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ${ETL_INPUT:-./examples/sales.csv}
+        target: /input/sales.csv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ETL_OUTPUT:-./output}
+        target: /output
+        bind:
+          create_host_path: false
+    command: ["/input/sales.csv", "--output", "/output"]
+
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  pgdata:

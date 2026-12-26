@@ -1,0 +1,33 @@
+name: Arquitetura e PostgreSQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verificar ambiente Python, extração, transformação e configuração
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip check
+          .venv/bin/python -m pytest -q tests/test_smoke.py tests/test_extraction.py tests/test_transformation.py tests/test_loading.py::test_missing_config
+      - name: Construir e executar a imagem Python
+        run: |
+          docker build -t sales-etl:local .
+          docker run --rm sales-etl:local --help
+      - name: Verificar CLI, relatórios, carga, reexecução, rollback e persistência em PostgreSQL 16 isolado
+        run: bash tests/integration.sh
+      - name: Verificar transformação sem rede ou banco
+        run: docker run --rm --network none sales-etl:test python -m pytest -p no:cacheprovider -q tests/test_transformation.py tests/test_loading.py::test_missing_config

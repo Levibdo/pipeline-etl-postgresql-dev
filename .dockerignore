@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!requirements-dev.txt
+!src/
+src/**
+!src/*.py
+!tests/
+tests/**
+!tests/*.py
+!examples/
+examples/**
+!examples/sales.csv
+
+!sql/
+sql/**
+!sql/001_sales.sql
+!sql/002_verify_sales.sql
