@@ -25,8 +25,8 @@ imagens e pacotes. Não é necessário instalar PostgreSQL ou pacotes Python
 no host.
 
 ```bash
-git clone https://github.com/Levibdo/pipeline-etl-postgresql-portfolio.git
-cd pipeline-etl-postgresql-portfolio
+git clone https://github.com/Levibdo/pipeline-etl-postgresql-dev.git
+cd pipeline-etl-postgresql-dev
 python3 --version
 docker version
 docker compose version
@@ -287,7 +287,7 @@ posterior recompõe relatórios com as contagens da nova execução.
 
 O [GitHub Actions](.github/workflows/tests.yml) verifica PRs para `main` e
 pushes nessa branch. Inclui build, CLI, integração com PostgreSQL 16 e
-transformação sem rede. Consulte as [execuções da CI](https://github.com/Levibdo/pipeline-etl-postgresql-portfolio/actions/workflows/tests.yml).
+transformação sem rede. Consulte as [execuções da CI](https://github.com/Levibdo/pipeline-etl-postgresql-dev/actions/workflows/tests.yml).
 
 O [teste de rollback](tests/test_loading.py) provoca uma violação real
 de `CHECK` na segunda inserção. Os [testes da CLI](tests/test_orchestration.py)
